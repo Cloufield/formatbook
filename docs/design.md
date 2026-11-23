@@ -25,6 +25,7 @@ Contains metadata about the format specification itself:
 | `format_cite_name` | No | Name to use when citing this format |
 | `format_citation` | No | Full citation string |
 | `format_description` | No | Human-readable description of what this format represents |
+| `study_type` | No | Default GWASLab study type for this format, for example `QTL` for TensorQTL and eQTL Catalogue |
 | `format_separator` | No | Field separator character (e.g., "\t" for tab, " " for space) |
 | `format_na` | No | How missing values are represented (e.g., "NA", ".", null, or an array of possible values) |
 | `format_comment` | No | Character used for comment lines (e.g., "#") |
@@ -54,7 +55,7 @@ Naming rule for repeated metadata fields:
 A dictionary mapping format-specific column names to canonical field names. This is the core mapping that enables format conversion.
 
 **Key**: The actual column name as it appears in the format's output files  
-**Value**: A GWASLab canonical field name (string from `qc/qc_researved_header.json`), or **`null`** if the column may appear but is not mapped to any canonical field.
+**Value**: A GWASLab canonical or passthrough column name, or **`null`** for an unmapped input column.
 
 Do **not** repeat the same key twice in `format_dict` (duplicate JSON keys are invalid for this repo and rejected by `scripts/check_format_jsons.py`). For a second canonical mapping for the same raw header, use **`format_dict_2`** (see below).
 
@@ -159,9 +160,7 @@ Example (Oxford `.sample` second-line codes `B` / `D` / `P`):
 
 ## Canonical Field Names
 
-The formatbook uses a standardized set of canonical field names. **All canonical headers are defined in the GWASLab package (`qc/qc_researved_header.json`)**, which serves as the authoritative reference for all valid canonical field names.
-
-Every canonical name used in `format_dict` and `format_dict_2` must be one of these reserved headers. This ensures consistency and prevents the introduction of non-standard field names.
+GWASLab v5 defines canonical headers in the JSON packs under `src/gwaslab/data/headers/`. Validation of `format_dict` and `format_dict_2` also accepts the columns listed in `passthrough.json` in the same directory.
 
 Common canonical field names include:
 

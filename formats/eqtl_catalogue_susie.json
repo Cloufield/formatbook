@@ -1,0 +1,39 @@
+{
+    "meta_data": {
+        "format_name": "eqtl_catalogue_susie",
+        "format_source": "https://github.com/eQTL-Catalogue/eQTL-Catalogue-resources/blob/master/tabix/Columns.md",
+        "format_version": "20231110",
+        "format_cite_name": "eQTL Catalogue",
+        "format_separator": "\t",
+        "format_na": "NA",
+        "format_comment": null,
+        "study_type": "QTL",
+        "last_check_date": "20261119",
+        "format_description": "eQTL Catalogue SuSiE credible sets (*.credible_sets.tsv.gz)"
+    },
+    "format_dict": {
+        "molecular_trait_id": "TRAIT",
+        "chromosome": "CHR",
+        "position": "POS",
+        "ref": "NEA",
+        "alt": "EA",
+        "pip": "PIP",
+        "z": "Z",
+        "variant": null,
+        "cs_id": null,
+        "cs_index": null,
+        "finemapped_region": null,
+        "cs_min_r2": null,
+        "cs_avg_r2": null,
+        "cs_size": null,
+        "posterior_mean": null,
+        "posterior_sd": null,
+        "cs_log10bf": null
+    },
+    "header_description": {
+        "cs_id": "credible set ID, unique within the dataset",
+        "cs_index": "credible set index per phenotype",
+        "pip": "posterior inclusion probability",
+        "z": "univariate z-score"
+    }
+}

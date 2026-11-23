@@ -3,7 +3,8 @@
             "format_source":"https://raw.githubusercontent.com/broadinstitute/tensorqtl/refs/heads/master/docs/outputs.md",
             "format_version":"20220726",
             "format_cite_name":"tensorQTL",
-            "format_description":"tensorQTL trans mode output format"
+            "format_description":"tensorQTL trans mode output format",
+            "study_type":"QTL"
             },
 "format_dict":{
             "variant_id":"SNPID",

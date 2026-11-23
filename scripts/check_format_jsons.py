@@ -42,10 +42,12 @@ META_OPTIONAL = {
     "format_header_line2_description",
     "format_contig_19",
     "format_contig_38",
+    "study_type",
 }
 META_ALLOWED = META_REQUIRED | META_OPTIONAL
 
 COMPANION_META_ALLOWED = {"meta_file_required", "meta_file_format", "meta_to_canonical"}
+HEADER_PACKS = ("core", "meta", "qtl", "finemap", "annotation", "provenance")
 
 
 @dataclass(frozen=True)
@@ -119,11 +121,14 @@ def _is_allowed_meta_key(k: str) -> bool:
 
 
 def _load_reserved_headers_from_gwaslab(path: Path) -> set[str]:
-    """
-    Tries to support a few plausible formats:
-    - list[str]
-    - dict[str, ...] (keys are headers)
-    """
+    """Read the v5 header packs or a legacy reserved-header JSON file."""
+    if path.is_dir():
+        def read_pack(name: str) -> dict[str, Any]:
+            return json.loads((path / f"{name}.json").read_text(encoding="utf-8"))
+
+        headers = {name for pack in HEADER_PACKS for name in read_pack(pack)["headers"]}
+        return headers | set(read_pack("passthrough")["columns"])
+
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
     if isinstance(data, list) and all(isinstance(x, str) for x in data):
@@ -134,18 +139,15 @@ def _load_reserved_headers_from_gwaslab(path: Path) -> set[str]:
 
 
 def _candidate_reserved_header_paths(repo_root: Path) -> list[Path]:
-    # docs/design.md references src/gwaslab/qc/qc_researved_header.json, but this repo
-    # may be used alongside a sibling gwaslab checkout.
     rels = [
-        Path("src/gwaslab/qc/qc_researved_header.json"),
-        Path("gwaslab/qc/qc_researved_header.json"),
-        Path("../gwaslab/src/gwaslab/qc/qc_researved_header.json"),
-        Path("../gwaslab/gwaslab/qc/qc_researved_header.json"),
+        Path("src/gwaslab/data/headers"),
+        Path("../gwaslab-v5/src/gwaslab/data/headers"),
+        Path("../gwaslab/src/gwaslab/data/headers"),
     ]
     out: list[Path] = []
     for rel in rels:
         p = (repo_root / rel).resolve()
-        if p.exists() and p.is_file():
+        if p.is_dir():
             out.append(p)
     return out
 
@@ -266,6 +268,9 @@ def validate_format_json(
 
         if "format_header" in meta and meta["format_header"] is not None and not isinstance(meta["format_header"], bool):
             f.append(Finding("ERROR", file_path, "meta_data.format_header must be boolean or null when present"))
+
+        if "study_type" in meta and not _is_non_empty_str(meta["study_type"]):
+            f.append(Finding("ERROR", file_path, "meta_data.study_type must be a non-empty string when present"))
 
         if "format_col_order" in meta:
             if not _is_str_list_or_null(meta["format_col_order"]):
@@ -519,7 +524,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--reserved-headers",
         default=None,
-        help="Path to gwaslab reserved-header JSON (optional). If omitted, common sibling locations are tried.",
+        help="Path to the GWASLab v5 header-pack directory or a legacy reserved-header JSON file.",
     )
     parser.add_argument(
         "--strict",
@@ -560,19 +565,17 @@ def main(argv: list[str]) -> int:
 
     if args.reserved_headers:
         reserved_path = Path(args.reserved_headers).expanduser().resolve()
-        if not reserved_path.exists():
-            print(f"Reserved header file not found: {reserved_path}", file=sys.stderr)
-            return 2
-        reserved_headers = _load_reserved_headers_from_gwaslab(reserved_path)
     else:
         candidates = _candidate_reserved_header_paths(repo_root)
         if candidates:
             reserved_path = candidates[0]
-            try:
-                reserved_headers = _load_reserved_headers_from_gwaslab(reserved_path)
-            except Exception as e:
-                print(f"Failed to read reserved header file at {reserved_path}: {e}", file=sys.stderr)
-                reserved_headers = None
+
+    if reserved_path is not None:
+        try:
+            reserved_headers = _load_reserved_headers_from_gwaslab(reserved_path)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"Failed to read reserved headers at {reserved_path}: {e}", file=sys.stderr)
+            return 2
 
     _print_section("Configuration")
     print(f"  Repo root: {repo_root}", file=sys.stderr)

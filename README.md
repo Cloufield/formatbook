@@ -2,6 +2,8 @@
 
 This is a companion repo for [gwaslab](https://github.com/Cloufield/gwaslab). 
 
+The `v5` branch supplies the format definitions for GWASLab v5. GWASLab v4 downloads its definitions from `main`.
+
 A collection of commonly used formats for GWAS summmary statistics. 
 
 All the formats are stored as json files.
@@ -42,11 +44,19 @@ python3 scripts/check_format_jsons.py
 python3 scripts/check_auto_assumption_dict.py
 ```
 
-To validate `format_dict` canonical headers against a gwaslab checkout:
+To validate mappings against a GWASLab v5 checkout, pass its header-pack directory:
 
 ```bash
-python3 scripts/check_format_jsons.py --reserved-headers ../gwaslab/src/gwaslab/qc/qc_researved_header.json
+python3 scripts/check_format_jsons.py --strict --reserved-headers ../gwaslab-v5/src/gwaslab/data/headers
 ```
+
+To update a definition, edit its JSON in `formats/`. For shared `auto` aliases, edit `formats/auto_raw.json` and run `python3 scripts/sync_auto_from_raw.py` to update the presets. Then validate the definitions, regenerate `formatbook.json`, and copy it into the GWASLab v5 checkout with one command:
+
+```bash
+./cp_formatbook.sh ../gwaslab-v5
+```
+
+Commit the format definitions and generated book together on `v5`. The same generated book ships with GWASLab v5 and is available through `gl.update_formatbook()`.
 
 Supported formats:
 

@@ -1,0 +1,33 @@
+{
+    "meta_data": {
+        "format_name": "eqtl_catalogue_permuted",
+        "format_source": "https://github.com/eQTL-Catalogue/eQTL-Catalogue-resources/blob/master/tabix/Columns.md",
+        "format_version": "20231110",
+        "format_cite_name": "eQTL Catalogue",
+        "format_separator": "\t",
+        "format_na": "NA",
+        "format_comment": null,
+        "study_type": "QTL",
+        "last_check_date": "20261119",
+        "format_description": "eQTL Catalogue permutation results (*.permuted.tsv.gz): the lead variant per molecular trait"
+    },
+    "format_dict": {
+        "molecular_trait_id": "TRAIT",
+        "chromosome": "CHR",
+        "position": "POS",
+        "pvalue": "P",
+        "beta": "BETA",
+        "p_perm": "P_PERM",
+        "p_beta": "P_BETA",
+        "n_variants": "NUM_VAR",
+        "variant": null,
+        "molecular_trait_object_id": null,
+        "n_traits": null
+    },
+    "header_description": {
+        "n_traits": "traits permuted over",
+        "n_variants": "variants tested in the cis region",
+        "p_perm": "empirical p-value from 1000 permutations",
+        "p_beta": "empirical p-value from the fitted beta distribution"
+    }
+}
